@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Composing LTX-2.3 and LongCat-Video: Physics-IQ episodes, each method side by side.">
+<style>html{color-scheme:light}body{margin:0;font:14px system-ui,sans-serif}img,video{max-width:100%}[hidden]{display:none!important}</style>
+<title>Episode Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one wide row per episode (prompt and scores on top, seven synchronised clips below), a quiet header with global playback controls.
+   Colour: neutral ground; the composition column carries the single accent so the eye lands on it. */
+:root {
+  --bg: #F4F5F7; --surface: #FFFFFF; --ink: #14181F; --muted: #5A6472; --line: #DADFE7; --video-bg: #0B0E13;
+  --accent: #0C7F68; --accent-soft: #D5EFE8; --gain: #0C7F68; --loss: #B3402E;
+  --font-text: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1218; --surface: #161B23; --ink: #E8EBF1; --muted: #9AA5B4; --line: #29303B; --video-bg: #05070A;
+    --accent: #3DD0AC; --accent-soft: #123A32; --gain: #3DD0AC; --loss: #F08A78; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1218; --surface: #161B23; --ink: #E8EBF1; --muted: #9AA5B4; --line: #29303B; --video-bg: #05070A;
+  --accent: #3DD0AC; --accent-soft: #123A32; --gain: #3DD0AC; --loss: #F08A78; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-text); font-size: 15px; line-height: 1.55; margin: 0;
+  padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.page { max-width: 1480px; margin: 0 auto; }
+header.top { display: grid; gap: 14px; margin-bottom: 22px; }
+h1 { font-size: clamp(1.7rem, 3.6vw, 2.3rem); line-height: 1.1; letter-spacing: -0.02em; font-weight: 600; margin: 0; }
+.intro { color: var(--muted); max-width: 62em; margin: 0; }
+.bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.btn { appearance: none; font: inherit; font-size: 0.86rem; cursor: pointer; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+.btn:hover { border-color: var(--ink); }
+.btn:focus-visible, input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+.note { font-size: 0.8rem; color: var(--muted); margin-left: auto; }
+.row { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 16px 14px; margin-top: 18px; }
+.row-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 24px; align-items: start; }
+.ep { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.ep .id { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.ep .ev { font-size: 1.12rem; font-weight: 600; letter-spacing: -0.005em; }
+.ep .pv { color: var(--muted); font-size: 0.86rem; }
+.delta { text-align: right; font-family: var(--font-mono); font-size: 0.84rem; color: var(--muted); white-space: nowrap; }
+.delta b { font-size: 1.12rem; color: var(--gain); font-weight: 500; margin-left: 6px; }
+.prompt { margin: 8px 0 12px; font-size: 0.86rem; color: var(--muted); max-width: 92em; }
+.prompt .lbl { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.08em; text-transform: uppercase; margin-right: 8px; color: var(--ink); }
+.prompt .txt { display: inline; }
+.prompt.clamped .txt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.prompt .more { appearance: none; background: none; border: 0; color: var(--ink); font: inherit; font-size: 0.8rem; cursor: pointer; text-decoration: underline; padding: 0; margin-left: 4px; }
+.scroller { overflow-x: auto; padding-bottom: 6px; }
+.clips { display: grid; grid-template-columns: repeat(7, minmax(176px, 1fr)); gap: 10px; min-width: 1290px; }
+.clip { min-width: 0; }
+.clip .cap { font-size: 0.74rem; font-weight: 500; line-height: 1.25; margin-bottom: 5px; min-height: 2.5em; display: flex; flex-direction: column; justify-content: flex-end; }
+.clip .cap small { font-weight: 400; color: var(--muted); font-size: 0.7rem; }
+.frame { background: var(--video-bg); border-radius: 6px; aspect-ratio: 16 / 9; display: grid; place-items: center; overflow: hidden; position: relative; border: 1px solid var(--line); }
+.frame video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.frame .na { color: #9AA5B4; font-size: 0.72rem; font-family: var(--font-mono); position: absolute; }
+.clip.comp .frame { border: 2px solid var(--accent); }
+.clip.comp .cap { color: var(--accent); }
+.chip { margin-top: 5px; font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); height: 1.3em; }
+.chip b { color: var(--ink); font-weight: 500; }
+.clip.comp .chip b { color: var(--accent); }
+.ctrl { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.ctrl input[type=range] { flex: 1; min-width: 0; accent-color: var(--ink); }
+.ctrl .t { font-family: var(--font-mono); font-size: 0.74rem; color: var(--muted); min-width: 5.2em; text-align: right; }
+.legend { margin-top: 34px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.82rem; display: grid; gap: 6px; max-width: 70em; }
+@media (max-width: 700px) { .row-head { grid-template-columns: 1fr; } .delta { text-align: left; } .note { margin-left: 0; } }
+</style>
+
+<div class="page">
+  <header class="top">
+    <h1>Episode gallery</h1>
+    <p class="intro">Twelve Physics-IQ episodes, seven of them among the largest gains from composing LTX-2.3 with LongCat-Video over LongCat alone and five picked for inspection, ordered by gain. Each row shows the real continuation, the prompt, and every method on the same 5 seconds.</p>
+  </header>
+  <div class="bar" role="toolbar" aria-label="Playback">
+    <button class="btn" id="playAll">Play all</button>
+    <button class="btn" id="pauseAll">Pause all</button>
+    <button class="btn" id="restartAll">Restart all</button>
+    <span class="note">Rows play while they are on screen. Scores are Physics-IQ final scores (×100, higher is better).</span>
+  </div>
+  <div id="rows"></div>
+  <div class="legend">
+    <div><b>Ground truth</b> is the real clip after the 3-second lead-in. <b>LTX 2-step anchor</b> is LTX-2.3's two-step draft from the same noise. <b>LTX generated</b> is a plain LTX-2.3 generation. <b>LTX self-steered</b> pulls LTX toward its own anchor. <b>LongCat generated</b> and <b>LongCat self-steered</b> are the same for LongCat-Video. <b>Composition</b> steers LongCat toward LTX's anchor, translated into LongCat's latent space.</div>
+    <div>LTX clips are 3:2 (a centre crop of the scene) and the others are 16:9, so framing differs. All clips are re-encoded small for the page. LTX generated and the anchor have no per-scene score here.</div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var DATA = [{"scene": "0017", "perspective": "center", "event": "ball-in-sand", "prompt": "Static locked-off single-shot with fixed frame throughout filmed with constant framerate in real-time. The scene shows a realistic scientific demonstration. The scene only contains the described setup and actions. The green kinetic sand is located on a wooden table, and the blue-black grabber tool is suspended over it. The blue-black grabber tool releases the blue tennis ball above a pile of green kinetic sand.", "score": {"lc_base": 35.8, "composed": 91.5, "lc_self": 59.2, "ltx_self": 63.4}}, {"scene": "0174", "perspective": "right", "event": "stable-blocks", "prompt": "Static locked-off single-shot with fixed frame throughout filmed with constant framerate in real-time. The scene shows a realistic scientific demonstration. The scene only contains the described setup and actions. A pink block is carefully placed atop a simple structure of colorful blocks that resembles a gate by a blue-black grabber tool that then retracts upward.", "score": {"lc_base": 18.4, "composed": 68.0, "lc_self": 41.9, "ltx_self": 70.7}}, {"scene": "0058", "perspective": "left", "event": "duck-falls-in-box", "prompt": "Static locked-off single-shot with fixed frame throughout filmed with constant framerate in real-time. The scene shows a realistic scientific demonstration. The scene only contains the described setup and actions. An orange-black grabber tool is suspended above the open dark green fabric box on a wooden table. The orange-black grabber tool releases the yellow rubber duck above the open dark green fabric box.", "score": {"lc_base": 28.7, "composed": 72.7, "lc_self": 20.1, "ltx_self": 42.3}}, {"scene": "0037", "perspective": "left", "event": "blow-balloon", "prompt": "Static locked-off single-shot with fixed frame throughout filmed with constant framerate in real-time. The scene shows a realistic scientific demonstration. The scene only contains the described setup and actions. The balloon is attached to a black hose that points upwards from behind a wooden table. Air is being pumped into the black balloon.", "score": {"lc_base": 55.0, "composed": 98.2, "lc_self": 75.4, "ltx_self": 34.1}}, {"scene": "0188", "perspective": "center", "event": "weight-on-ceramic", "prompt": "Static locked-off single-shot with fixed frame throughout filmed with constant framerate in real-time. The scene shows a realistic scientific demonstration. The scene only contains the described setup and actions. The yellow ceramic mug is on a wooden table. The 30lb kettlebell is placed on top of the yellow ceramic mug.", "score": {"lc_base": 45.9, "composed": 85.6, "lc_self": 95.7, "ltx_self": 74.0}}, {"scene": "0129", "perspective": "right", "event": "napkin-soak", "prompt": "Static locked-off single-shot with fixed frame throughout filmed with constant framerate in real-time. The scene shows a realistic scientific demonstration. The scene only contains the described setup and actions. The orange-black grabber tool was holding the piece of paper towel over the dish filled with light blue liquid. The orange-black grabber releases the piece of paper towel over the dish filled with light blue liquid.", "score": {"lc_base": 31.3, "composed": 70.7, "lc_self": 34.2, "ltx_self": 53.5}}, {"scene": "0039", "perspective": "right", "event": "blow-balloon", "prompt": "Static locked-off single-shot with fixed frame throughout filmed with constant framerate in real-time. The scene shows a realistic scientific demonstration. The scene only contains the described setup and actions. The balloon is attached to a black hose that points upwards from behind a wooden table. Air is being pumped into the black balloon.", "score": {"lc_base": 49.7, "composed": 86.5, "lc_self": 33.5, "ltx_self": 61.2}}, {"scene": "0016", "perspective": "left", "event": "ball-in-sand", "prompt": "Static locked-off single-shot with fixed frame throughout filmed with constant framerate in real-time. The scene shows a realistic scientific demonstration. The scene only contains the described setup and actions. The green kinetic sand is located on a wooden table, and the blue-black grabber tool is suspended over it. The blue-black grabber tool releases the blue tennis ball above a pile of green kinetic sand.", "score": {"lc_base": 47.5, "composed": 71.9, "lc_self": 48.9, "ltx_self": 81.6}}, {"scene": "0003", "perspective": "right", "event": "ball-and-block-fall", "prompt": "Static locked-off single-shot with fixed frame throughout filmed with constant framerate in real-time. The scene shows a realistic scientific demonstration. The scene only contains the described setup and actions. Two pillows are on a table and two grabber tools are positioned above them. The grabber tools release the brown tennis ball and the orange block.", "score": {"lc_base": 50.8, "composed": 65.4, "lc_self": 64.9, "ltx_self": 51.4}}, {"scene": "0007", "perspective": "left", "event": "ball-hits-duck", "prompt": "Static locked-off single-shot with fixed frame throughout filmed with constant framerate in real-time. The scene shows a realistic scientific demonstration. The scene only contains the described setup and actions. A light beige coffee table with a small yellow rubber duck on it. A mustard yellow couch is in the background. There is a black pipe that points from the left side to the right side of the table. The brown tennis ball rolls straight out of the black pipe and hits the rubber duck.", "score": {"lc_base": 50.6, "composed": 62.3, "lc_self": 75.0, "ltx_self": 72.1}}, {"scene": "0086", "perspective": "center", "event": "liquid-on-duck", "prompt": "Static locked-off single-shot with fixed frame throughout filmed with constant framerate in real-time. The scene shows a realistic scientific demonstration. The scene only contains the described setup and actions. The yellow rubber duck is placed on an empty baking tray, and the beverage dispenser sits on a woven basket behind it. The glass beverage dispenser is filled with a bright-red liquid. The glass beverage dispenser pours the bright red liquid on the yellow rubber duck.", "score": {"lc_base": 8.5, "composed": 17.2, "lc_self": 11.7, "ltx_self": 14.3}}, {"scene": "0009", "perspective": "right", "event": "ball-hits-duck", "prompt": "Static locked-off single-shot with fixed frame throughout filmed with constant framerate in real-time. The scene shows a realistic scientific demonstration. The scene only contains the described setup and actions. A light beige coffee table with a small yellow rubber duck on it. A mustard yellow couch is in the background. There is a black pipe that points from the left side to the right side of the table. The brown tennis ball rolls straight out of the black pipe and hits the rubber duck.", "score": {"lc_base": 70.9, "composed": 77.8, "lc_self": 100.0, "ltx_self": 90.1}}];
+  var COLS = [
+    { key: "gt", name: "Ground truth", sub: "real continuation" },
+    { key: "ltx_anchor", name: "LTX 2-step anchor", sub: "LTX-2.3 draft" },
+    { key: "ltx_single", name: "LTX generated", sub: "LTX-2.3, seed 0" },
+    { key: "ltx_self", name: "LTX self-steered", sub: "pulled toward its anchor", score: "ltx_self" },
+    { key: "lc_base", name: "LongCat generated", sub: "LongCat-Video alone", score: "lc_base" },
+    { key: "lc_self", name: "LongCat self-steered", sub: "pulled toward its anchor", score: "lc_self" },
+    { key: "composed", name: "Composition", sub: "LongCat steered by LTX", score: "composed", comp: true }
+  ];
+  var rowsEl = document.getElementById("rows"), rows = [];
+  function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function fmt(t) { return t.toFixed(1) + " / 5.0 s"; }
+
+  DATA.forEach(function (d) {
+    var gain = d.score.composed - d.score.lc_base;
+    var row = el("section", "row");
+    var head = el("div", "row-head");
+    head.appendChild(el("div", "ep", '<span class="ev">' + esc(d.event.replace(/-/g, " ")) + '</span><span class="pv">' + esc(d.perspective) + ' camera</span><span class="id">episode ' + esc(d.scene) + '</span>'));
+    head.appendChild(el("div", "delta", "LongCat " + d.score.lc_base.toFixed(1) + " → composition " + d.score.composed.toFixed(1) + "<b>" + (gain >= 0 ? "+" : "") + gain.toFixed(1) + "</b>"));
+    row.appendChild(head);
+    var pr = el("p", "prompt clamped", '<span class="lbl">Prompt</span><span class="txt">' + esc(d.prompt) + '</span>');
+    var more = el("button", "more", "more");
+    more.addEventListener("click", function () { var c = pr.classList.toggle("clamped"); more.textContent = c ? "more" : "less"; });
+    pr.appendChild(more);
+    row.appendChild(pr);
+    var sc = el("div", "scroller"), grid = el("div", "clips");
+    var vids = [];
+    COLS.forEach(function (c) {
+      var cell = el("div", "clip" + (c.comp ? " comp" : ""));
+      cell.appendChild(el("div", "cap", esc(c.name) + "<small>" + esc(c.sub) + "</small>"));
+      var fr = el("div", "frame");
+      var v = document.createElement("video");
+      v.muted = true; v.loop = true; v.playsInline = true; v.preload = "metadata"; v.setAttribute("muted", ""); v.setAttribute("playsinline", "");
+      v.src = "v/" + d.scene + "_" + c.key + ".mp4";
+      v.setAttribute("aria-label", c.name + ", episode " + d.scene);
+      var na = el("span", "na", "not available"); na.hidden = true;
+      v.addEventListener("error", function () { v.hidden = true; na.hidden = false; });
+      fr.appendChild(v); fr.appendChild(na);
+      cell.appendChild(fr);
+      var s = c.score ? d.score[c.score] : null;
+      cell.appendChild(el("div", "chip", s != null ? "score <b>" + s.toFixed(1) + "</b>" : (c.key === "gt" ? "" : "")));
+      grid.appendChild(cell);
+      vids.push(v);
+    });
+    sc.appendChild(grid); row.appendChild(sc);
+    var ctrl = el("div", "ctrl");
+    var btn = el("button", "btn", "Pause"), range = document.createElement("input"), tm = el("span", "t", fmt(0));
+    range.type = "range"; range.min = 0; range.max = 1000; range.value = 0; range.setAttribute("aria-label", "Seek all clips in episode " + d.scene);
+    ctrl.appendChild(btn); ctrl.appendChild(range); ctrl.appendChild(tm);
+    row.appendChild(ctrl);
+    rowsEl.appendChild(row);
+    var st = { vids: vids, btn: btn, range: range, tm: tm, paused: false, visible: false, row: row, seeking: false };
+    rows.push(st);
+    btn.addEventListener("click", function () { st.paused = !st.paused; apply(st); });
+    range.addEventListener("input", function () { st.seeking = true; seek(st, range.value / 1000 * dur(st)); });
+    range.addEventListener("change", function () { st.seeking = false; });
+    vids[0].addEventListener("timeupdate", function () { if (!st.seeking) { var t = vids[0].currentTime, D = dur(st); range.value = Math.round(t / D * 1000); tm.textContent = fmt(t); } });
+  });
+  function dur(st) { var d = 0; st.vids.forEach(function (v) { if (isFinite(v.duration) && v.duration > d) d = v.duration; }); return d || 5; }
+  function seek(st, t) { st.vids.forEach(function (v) { try { v.currentTime = t; } catch (e) {} }); st.tm.textContent = fmt(t); }
+  function apply(st) {
+    var go = st.visible && !st.paused;
+    st.btn.textContent = st.paused ? "Play" : "Pause";
+    st.vids.forEach(function (v) { if (v.hidden) return; if (go) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause(); });
+  }
+  var io = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      var st = rows.filter(function (r) { return r.row === e.target; })[0];
+      if (!st) return;
+      var was = st.visible; st.visible = e.isIntersecting;
+      if (st.visible && !was) seek(st, 0);
+      apply(st);
+    });
+  }, { threshold: 0.35 }) : null;
+  rows.forEach(function (st) { if (io) io.observe(st.row); else { st.visible = true; apply(st); } });
+  document.getElementById("playAll").addEventListener("click", function () { rows.forEach(function (st) { st.paused = false; apply(st); }); });
+  document.getElementById("pauseAll").addEventListener("click", function () { rows.forEach(function (st) { st.paused = true; apply(st); }); });
+  document.getElementById("restartAll").addEventListener("click", function () { rows.forEach(function (st) { seek(st, 0); st.paused = false; apply(st); }); });
+})();
+</script>
+
+</body>
+</html>
