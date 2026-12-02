@@ -39,6 +39,11 @@
         <a href="/noise-play.html">Can a video model tell which of its own futures to trust?</a>
         <p class="authors"><strong>Richard Hoffmann</strong>, Sarah Liaw, Ruojin Cai, Yilun Du</p>
         <p class="date">2026 · Blog</p>
+        <p class="paper-links"><a href="#" class="abs-toggle" aria-expanded="false" aria-controls="abs-noise-play">abstract</a></p>
+        <div id="abs-noise-play" class="abstract-box" hidden>
+          <p class="tldr"><strong>TLDR:</strong> How stably a video model's partly denoised prediction holds up under different noise directions predicts which rollouts will be physically plausible, and we use it to prune bad futures early.</p>
+          <p>Video diffusion models can generate diverse futures from the same input, but their physical plausibility varies widely across seeds. We ask whether the denoising process already reveals the eventual quality of a sample. We introduce noise-value, a metric of how stable a candidate clean prediction is when approached through alternative noise directions. On LTX-2.3 and HunyuanVideo-1.5, noise-value at intermediate denoising states predicts final rollout quality well before generation finishes, reaching a Spearman correlation of about 0.20 with Physics-IQ scores at 40% denoising progress. Building on this, Noise-Play uses parallel trajectories as counterfactual challengers, prunes unstable candidates early, and continues only stable ones. This training-free procedure improves rollout selection on Physics-IQ and WorldScore while reducing inference cost relative to alternative internal scorers.</p>
+        </div>
       </article>
       <article class="paper">
         <a href="https://arxiv.org/abs/2608.00326" target="_blank" rel="noopener noreferrer">Learning to Coordinate Symbolic Tools: LLM Agents for Verified Sum-of-Squares Certificates</a>
